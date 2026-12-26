@@ -639,7 +639,7 @@
                                 <li>Multiple schedule types including Normal, Chapel, Late Pep Rally, and Early Pep Rally. (Pep rally schedules coming soon for Middle School!)</li>
                                 <li>Visual customization with background images, gradient themes, color selections, gray panel mode, and timer shadow options.</li>
                                 <li>Optional period start/end times (Settings → Schedule) to display detailed bell information.</li>
-                                <li>Optional Google sign-in (via Firebase) for syncing settings across devices.</li>
+                                <li>Optional email/password or Google sign-in (via Firebase) for syncing settings across devices.</li>
                                 <li>Chrome extension support to sync visual themes when enabled.</li>
                             </ul>
 
@@ -647,7 +647,7 @@
                             <ol>
                                 <li>Open <strong>Settings → Appearance</strong> to customize your background, colors, or theme.</li>
                                 <li>Use <strong>Settings → Schedule</strong> to switch schedules or show period times.</li>
-                                <li>Sign in with Google if you’d like your settings to sync across devices — completely optional.</li>
+                                <li>Sign in with email/password or Google if you’d like your settings to sync across devices — completely optional.</li>
                             </ol>
 
                             <h3>Privacy</h3>
@@ -1582,12 +1582,50 @@
     <button id="settings-button" class="settings-button" onclick="toggleSettingsSidebar()" aria-label="Open Settings">
         <i class="fas fa-cog"></i>
     </button>
-    <div id="login-modal" class="login-modal">
-        <div class="login-container">
-            <h2>Sign In</h2>
+    <div id="login-modal" class="login-modal" aria-hidden="true">
+        <div class="login-container" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+            <button id="login-modal-close" class="login-modal-close" type="button" aria-label="Close sign-in dialog">×</button>
+            <div class="login-heading">
+                <div class="login-heading-icon"><img src="favicon.svg" alt=""></div>
+                <div>
+                    <h2 id="login-modal-title">Your Shiloh Schedule account</h2>
+                    <p>Save your schedule and appearance settings across devices.</p>
+                </div>
+            </div>
             <div class="login-content">
-                <p>Sign in with your Google account to continue</p>
-                <div id="google-signin"></div>
+                <div class="student-auth-notice">
+                    <div class="student-auth-notice-icon"><i class="fas fa-graduation-cap" aria-hidden="true"></i></div>
+                    <div>
+                        <strong>Students: create a new account</strong>
+                        <p>Google sign-in no longer works for student school accounts. Use your email and create a Shiloh Schedule password below.</p>
+                    </div>
+                </div>
+                <div class="auth-mode-tabs" role="tablist" aria-label="Email account options">
+                    <button id="auth-create-tab" class="auth-mode-tab active" type="button" role="tab" aria-selected="true">Create Account</button>
+                    <button id="auth-signin-tab" class="auth-mode-tab" type="button" role="tab" aria-selected="false">Sign In</button>
+                </div>
+                <p id="auth-mode-guide" class="auth-mode-guide">Step 1: Enter an email you can access. Step 2: Choose a password with at least 6 characters. Step 3: Select Create My Account.</p>
+                <form id="email-auth-form" class="email-auth-form">
+                    <div class="input-group">
+                        <label for="auth-email">Email address</label>
+                        <input id="auth-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="auth-password">Password</label>
+                        <input id="auth-password" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required>
+                    </div>
+                    <button id="email-auth-submit" class="email-signin-btn" type="submit">Create My Account</button>
+                </form>
+                <button id="reset-password-button" class="auth-link-btn reset-password-btn" type="button" hidden>Forgot your password?</button>
+                <div class="auth-divider"><span>Teachers &amp; staff</span></div>
+                <div class="teacher-auth-section">
+                    <div class="teacher-auth-copy">
+                        <strong>Staff Google sign-in</strong>
+                        <span>Only use this if your Google account is allowed by the school.</span>
+                    </div>
+                    <div id="google-signin"></div>
+                </div>
+                <div id="login-error" class="error-message" role="status" aria-live="polite"></div>
             </div>
         </div>
     </div>

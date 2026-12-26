@@ -229,10 +229,25 @@ class AuthManager {
         // Initialize Firebase first
         this.app = firebase.initializeApp(firebaseConfig);
         this.auth = firebase.auth();
-        this.analytics = firebase.analytics();
+        this.isLocalDevelopment = ['127.0.0.1', 'localhost'].includes(window.location.hostname);
+
+        if (this.isLocalDevelopment) {
+            // Keep all local development data off the production Firebase project.
+                this.auth.useEmulator('http://127.0.0.1:9100');
+                firebase.firestore().useEmulator('127.0.0.1', 8081);
+                firebase.storage().useEmulator('127.0.0.1', 9200);
+            this.analytics = null;
+            window.__FIREBASE_EMULATOR__ = true;
+            console.info('Firebase Local Emulator Suite connected (Auth, Firestore, Storage).');
+        } else {
+            this.analytics = firebase.analytics();
+            window.__FIREBASE_EMULATOR__ = false;
+        }
+
         this.provider = new firebase.auth.GoogleAuthProvider();
         this.isAuthenticated = false;
         this.currentUser = null;
+        this.emailAuthMode = 'create';
         
         // Make auth manager globally available immediately
         window.authManager = this;
@@ -491,18 +506,200 @@ class AuthManager {
     }
 
     async initializeAuth() {
-        const button = document.getElementById('google-signin');
-        if (button) {
-            button.innerHTML = `
-                <button class="google-btn" onclick="authManager.signIn()">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="Google Logo">
-                    Sign in with Google
+        const googleContainer = document.getElementById('google-signin');
+        if (googleContainer && !googleContainer.querySelector('.google-btn')) {
+            googleContainer.innerHTML = `
+                <button type="button" class="google-btn">
+                    <svg class="google-logo" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+                        <path fill="#4285F4" d="M17.64 9.205c0-.638-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.258h2.909c1.702-1.567 2.683-3.874 2.683-6.614Z"/>
+                        <path fill="#34A853" d="M9 18c2.43 0 4.468-.806 5.957-2.181l-2.91-2.258c-.805.54-1.834.859-3.047.859-2.344 0-4.328-1.585-5.037-3.714H.956v2.332A9 9 0 0 0 9 18Z"/>
+                        <path fill="#FBBC05" d="M3.963 10.706A5.41 5.41 0 0 1 3.682 9c0-.592.102-1.167.281-1.706V4.962H.956A9 9 0 0 0 0 9c0 1.452.347 2.827.956 4.038l3.007-2.332Z"/>
+                        <path fill="#EA4335" d="M9 3.58c1.322 0 2.508.454 3.441 1.346l2.581-2.581C13.464.892 11.426 0 9 0A9 9 0 0 0 .956 4.962l3.007 2.332C4.672 5.165 6.656 3.58 9 3.58Z"/>
+                    </svg>
+                    Continue with Google
                 </button>
             `;
         }
+
+        const googleButton = googleContainer?.querySelector('.google-btn');
+        if (googleButton && !googleButton._authBound) {
+            googleButton._authBound = true;
+            googleButton.addEventListener('click', () => this.signIn());
+        }
+
+        const emailForm = document.getElementById('email-auth-form');
+        if (emailForm && !emailForm._authBound) {
+            emailForm._authBound = true;
+            emailForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                if (this.emailAuthMode === 'create') this.createEmailAccount();
+                else this.signInWithEmail();
+            });
+        }
+
+        const createTab = document.getElementById('auth-create-tab');
+        if (createTab && !createTab._authBound) {
+            createTab._authBound = true;
+            createTab.addEventListener('click', () => this.setEmailAuthMode('create'));
+        }
+
+        const signInTab = document.getElementById('auth-signin-tab');
+        if (signInTab && !signInTab._authBound) {
+            signInTab._authBound = true;
+            signInTab.addEventListener('click', () => this.setEmailAuthMode('signin'));
+        }
+
+        const resetButton = document.getElementById('reset-password-button');
+        if (resetButton && !resetButton._authBound) {
+            resetButton._authBound = true;
+            resetButton.addEventListener('click', () => this.sendPasswordReset());
+        }
+
+        const closeButton = document.getElementById('login-modal-close');
+        if (closeButton && !closeButton._authBound) {
+            closeButton._authBound = true;
+            closeButton.addEventListener('click', () => this.hideLoginModal());
+        }
+
+        this.setEmailAuthMode(this.emailAuthMode);
         
         // Check for redirect result on page load
         await this.handleRedirectResult();
+    }
+
+    getEmailCredentials() {
+        const email = document.getElementById('auth-email')?.value.trim() || '';
+        const password = document.getElementById('auth-password')?.value || '';
+
+        if (!email) throw new Error('Enter your email address.');
+        if (!password) throw new Error('Enter your password.');
+
+        return { email, password };
+    }
+
+    setEmailAuthMode(mode) {
+        this.emailAuthMode = mode === 'signin' ? 'signin' : 'create';
+        const isCreate = this.emailAuthMode === 'create';
+        const createTab = document.getElementById('auth-create-tab');
+        const signInTab = document.getElementById('auth-signin-tab');
+        const submitButton = document.getElementById('email-auth-submit');
+        const guide = document.getElementById('auth-mode-guide');
+        const passwordInput = document.getElementById('auth-password');
+        const resetButton = document.getElementById('reset-password-button');
+
+        createTab?.classList.toggle('active', isCreate);
+        signInTab?.classList.toggle('active', !isCreate);
+        createTab?.setAttribute('aria-selected', String(isCreate));
+        signInTab?.setAttribute('aria-selected', String(!isCreate));
+
+        if (submitButton) submitButton.textContent = isCreate ? 'Create My Account' : 'Sign In';
+        if (guide) {
+            guide.textContent = isCreate
+                ? 'Step 1: Enter an email you can access. Step 2: Choose a password with at least 6 characters. Step 3: Select Create My Account.'
+                : 'Already created an account? Enter the same email and password, then select Sign In.';
+        }
+        if (passwordInput) passwordInput.autocomplete = isCreate ? 'new-password' : 'current-password';
+        if (resetButton) resetButton.hidden = isCreate;
+
+        const messageElement = document.getElementById('login-error');
+        if (messageElement) messageElement.style.display = 'none';
+    }
+
+    setEmailAuthBusy(isBusy, label = 'Please wait…') {
+        const submitButton = document.getElementById('email-auth-submit');
+        const createTab = document.getElementById('auth-create-tab');
+        const signInTab = document.getElementById('auth-signin-tab');
+        const resetButton = document.getElementById('reset-password-button');
+        const googleButton = document.querySelector('#google-signin .google-btn');
+
+        [submitButton, createTab, signInTab, resetButton, googleButton].forEach(button => {
+            if (button) button.disabled = isBusy;
+        });
+
+        if (submitButton) {
+            submitButton.textContent = isBusy
+                ? label
+                : (this.emailAuthMode === 'create' ? 'Create My Account' : 'Sign In');
+        }
+    }
+
+    getFriendlyAuthError(error) {
+        const code = error?.code || '';
+        const messages = {
+            'auth/email-already-in-use': 'An account already exists for that email.',
+            'auth/invalid-email': 'Enter a valid email address.',
+            'auth/invalid-credential': 'The email or password is incorrect.',
+            'auth/invalid-login-credentials': 'The email or password is incorrect.',
+            'auth/user-not-found': 'The email or password is incorrect.',
+            'auth/wrong-password': 'The email or password is incorrect.',
+            'auth/weak-password': 'Use a password with at least 6 characters.',
+            'auth/too-many-requests': 'Too many attempts. Wait a little while and try again.',
+            'auth/network-request-failed': 'The network blocked the request. Check your connection and try again.',
+            'auth/user-disabled': 'This account has been disabled.'
+        };
+        return messages[code] || error?.message || 'Authentication failed. Please try again.';
+    }
+
+    finishEmailAuth(user) {
+        this.currentUser = user;
+        this.isAuthenticated = !!user;
+        localStorage.setItem('authToken', 'firebase-email');
+        this.hideLoginModal();
+        this.updateUI();
+        window.location.reload();
+    }
+
+    async signInWithEmail() {
+        try {
+            const { email, password } = this.getEmailCredentials();
+            this.setEmailAuthBusy(true, 'Signing in…');
+            const result = await this.auth.signInWithEmailAndPassword(email, password);
+            this.finishEmailAuth(result.user);
+        } catch (error) {
+            this.showError(this.getFriendlyAuthError(error));
+        } finally {
+            this.setEmailAuthBusy(false);
+        }
+    }
+
+    async createEmailAccount() {
+        try {
+            const { email, password } = this.getEmailCredentials();
+            if (password.length < 6) throw new Error('Use a password with at least 6 characters.');
+            this.setEmailAuthBusy(true, 'Creating account…');
+            const result = await this.auth.createUserWithEmailAndPassword(email, password);
+            this.finishEmailAuth(result.user);
+        } catch (error) {
+            this.showError(this.getFriendlyAuthError(error));
+        } finally {
+            this.setEmailAuthBusy(false);
+        }
+    }
+
+    async sendPasswordReset() {
+        const email = document.getElementById('auth-email')?.value.trim() || '';
+        if (!email) {
+            this.showError('Enter your email address first.');
+            return;
+        }
+
+        try {
+            this.setEmailAuthBusy(true, 'Sending reset…');
+            await this.auth.sendPasswordResetEmail(email);
+            this.showAuthMessage('If an account uses that email, a password-reset message has been sent.', 'success');
+        } catch (error) {
+            this.showError(this.getFriendlyAuthError(error));
+        } finally {
+            this.setEmailAuthBusy(false);
+        }
+    }
+
+    showAuthMessage(message, type = 'error') {
+        const messageElement = document.getElementById('login-error');
+        if (!messageElement) return;
+        messageElement.textContent = message;
+        messageElement.classList.toggle('success', type === 'success');
+        messageElement.style.display = 'block';
     }
 
     async signIn() {
@@ -541,6 +738,7 @@ class AuthManager {
     showError(message) {
         const errorElement = document.getElementById('login-error');
         if (errorElement) {
+            errorElement.classList.remove('success');
             errorElement.textContent = message;
             errorElement.style.display = 'block';
             setTimeout(() => {
@@ -554,13 +752,14 @@ class AuthManager {
         if (!headerButton) return;
 
         if (this.isAuthenticated && this.currentUser) {
-            const photoURL = this.currentUser.photoURL || 'https://www.gravatar.com/avatar/?d=mp';
+            const photoURL = this.currentUser.photoURL || 'favicon.svg';
+            const accountName = this.currentUser.displayName || this.currentUser.email || 'Account';
             const isHidden = localStorage.getItem('profileHidden') === 'true';
             
             headerButton.style.display = 'block';
             headerButton.innerHTML = `
                 <div class="profile-container" data-hidden="${isHidden}">
-                    <button class="profile-button" title="${this.currentUser.displayName}" 
+                    <button class="profile-button" title="${accountName}"
                         style="opacity: ${isHidden ? '0' : '1'}" 
                         ${isHidden ? 'disabled aria-hidden="true" tabindex="-1"' : 'aria-hidden="false" tabindex="0"'}>
                         <img src="${photoURL}" alt="Profile">
@@ -602,7 +801,7 @@ class AuthManager {
         const sidebarButton = document.getElementById('auth-button');
         if (sidebarButton) {
             if (this.isAuthenticated && this.currentUser) {
-                const photoURL = this.currentUser.photoURL || 'https://www.gravatar.com/avatar/?d=mp';
+                const photoURL = this.currentUser.photoURL || 'favicon.svg';
                 sidebarButton.innerHTML = `
                     <img src="${photoURL}" alt="Profile" class="profile-pic">
                     <span>Sign Out</span>
@@ -650,8 +849,7 @@ class AuthManager {
     }
 
     checkAuthentication() {
-        const token = localStorage.getItem('authToken');
-        this.isAuthenticated = !!token;
+        this.isAuthenticated = !!this.auth.currentUser;
         // Remove auto-show of login modal
         return this.isAuthenticated;
     }
@@ -663,6 +861,7 @@ class AuthManager {
         } catch (error) {
             console.error('Error signing out:', error);
         } finally {
+            localStorage.removeItem('authToken');
             // Immediately reload to update application state.
             window.location.href = window.location.pathname;
         }
@@ -709,8 +908,11 @@ class AuthManager {
             
             // Add the 'show' class to trigger the fade-in animation
             modal.style.display = 'flex';
+            modal.setAttribute('aria-hidden', 'false');
             requestAnimationFrame(() => {
                 modal.classList.add('show');
+                const emailInput = document.getElementById('auth-email');
+                if (emailInput) emailInput.focus();
             });
             
             this.initializeAuth();
@@ -744,6 +946,7 @@ class AuthManager {
         const modal = document.getElementById('login-modal');
         if (modal) {
             modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
             // Clean up event listeners
             if (modal._cleanup) {
                 modal._cleanup();
@@ -752,16 +955,17 @@ class AuthManager {
             // Wait for animation to complete before hiding
             setTimeout(() => {
                 modal.style.display = 'none';
+                const passwordInput = document.getElementById('auth-password');
+                if (passwordInput) passwordInput.value = '';
             }, 300); // Match this with your CSS transition duration
         }
     }
 
-    // Remove or modify handleAuthButton to directly call signIn
     handleAuthButton() {
         if (this.isAuthenticated) {
             this.logout();
         } else {
-            this.signIn(); // Directly call signIn instead of showLoginModal
+            this.showLoginModal();
         }
     }
 }

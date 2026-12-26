@@ -1016,13 +1016,19 @@ button.profile-button {
 }
 
 .login-container {
-    background: #1a1a1a;
-    padding: 2rem;
-    border-radius: 12px;
+    position: relative;
+    background: linear-gradient(180deg, rgba(14, 27, 52, 0.98), rgba(10, 20, 40, 0.98));
+    padding: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
     width: 100%;
-    max-width: 400px;
+    max-width: 430px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     transform: translateY(20px);
     transition: transform 0.3s ease;
+    box-sizing: border-box;
 }
 
 .login-modal.show .login-container {
@@ -1030,19 +1036,68 @@ button.profile-button {
 }
 
 .login-content {
-    text-align: center;
+    text-align: left;
 }
 
 .login-content p {
     color: #ffffff;
-    margin-bottom: 1.5rem;
+}
+
+.login-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    color: #e8eef7;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.login-modal-close:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.login-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-right: 36px;
+    margin-bottom: 22px;
+}
+
+.login-heading-icon {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: rgba(245, 210, 103, 0.12);
+    color: #f5d267;
+}
+
+.login-heading h2 {
+    margin: 0 0 4px;
+    text-align: left;
+}
+
+.login-heading p {
+    margin: 0;
+    color: #b8c4d8;
+    font-size: 13px;
+    line-height: 1.4;
 }
 
 #google-signin {
     width: 100%;
     display: flex;
     justify-content: center;
-    margin-top: 1rem;
 }
 
 .login-container h2 {
@@ -1065,11 +1120,12 @@ button.profile-button {
 .input-group input {
     width: 100%;
     padding: 0.75rem;
-    border: 1px solid rgba(0, 191, 165, 0.3);
-    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 9px;
     background: rgba(255, 255, 255, 0.05);
     color: #ffffff;
     transition: all 0.3s ease;
+    box-sizing: border-box;
 }
 
 .input-group input:focus {
@@ -1096,11 +1152,98 @@ button.profile-button {
     transform: translateY(-1px);
 }
 
+.email-signin-btn,
+.create-account-btn {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.email-signin-btn {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(135deg, #1a2f60, #294889);
+    color: #ffffff;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+.email-signin-btn:hover,
+.create-account-btn:hover {
+    transform: translateY(-1px);
+}
+
+.email-auth-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.create-account-btn {
+    border: 1px solid rgba(245, 210, 103, 0.3);
+    background: rgba(245, 210, 103, 0.08);
+    color: #f5d267;
+}
+
+.auth-link-btn {
+    border: none;
+    background: transparent;
+    color: #c9d7ed;
+    cursor: pointer;
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.email-signin-btn:disabled,
+.create-account-btn:disabled,
+.auth-link-btn:disabled,
+.google-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+    transform: none;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    color: #8fa0ba;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
 .error-message {
     color: #ff4444;
-    margin-top: 1rem;
-    text-align: center;
-    min-height: 20px;
+    display: none;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 92, 92, 0.25);
+    border-radius: 8px;
+    background: rgba(255, 68, 68, 0.08);
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.error-message.success {
+    color: #9eead4;
+    border-color: rgba(158, 234, 212, 0.25);
+    background: rgba(38, 166, 154, 0.1);
 }
 
 @keyframes fadeIn {
@@ -1117,13 +1260,36 @@ button.profile-button {
     background: white;
     color: #444;
     border: 1px solid #ddd;
-    border-radius: 4px;
+    border-radius: 9px;
     padding: 12px 16px;
     font-size: 14px;
     font-weight: 500;
     width: 100%;
     cursor: pointer;
     transition: background-color 0.3s;
+}
+
+.google-auth-note {
+    margin: 9px 0 0;
+    color: #9aa9bf !important;
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 520px) {
+    .login-modal {
+        padding: 14px;
+        box-sizing: border-box;
+    }
+
+    .login-container {
+        padding: 24px 20px;
+        border-radius: 14px;
+    }
+
+    .email-auth-actions {
+        grid-template-columns: 1fr;
+    }
 }
 
 .google-btn:hover {
@@ -1133,6 +1299,185 @@ button.profile-button {
 .google-btn img {
     width: 18px;
     height: 18px;
+}
+
+/* Guided student email auth + teacher Google auth */
+.login-container {
+    max-width: 470px;
+}
+
+.login-heading-icon img {
+    width: 30px;
+    height: 30px;
+    display: block;
+}
+
+.login-heading h2 {
+    margin: 0 0 4px;
+    color: #ffffff;
+    text-align: left;
+}
+
+.student-auth-notice {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 14px;
+    border: 1px solid rgba(245, 210, 103, 0.3);
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(245, 210, 103, 0.12), rgba(245, 210, 103, 0.04));
+}
+
+.student-auth-notice-icon {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: rgba(245, 210, 103, 0.14);
+    color: #f5d267;
+}
+
+.student-auth-notice strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #f8fafc;
+    font-size: 14px;
+}
+
+.student-auth-notice p {
+    margin: 0;
+    color: #c3cee0;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.auth-mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 11px;
+    background: rgba(0, 0, 0, 0.18);
+}
+
+.auth-mode-tab {
+    min-height: 38px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #9eacc1;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.auth-mode-tab.active {
+    background: #f5d267;
+    color: #111b2f;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.auth-mode-guide {
+    margin: 12px 2px 16px;
+    color: #aebbd0 !important;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.login-container .input-group label {
+    color: #e7edf7;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.login-container .input-group input:focus {
+    border-color: #f5d267;
+    box-shadow: 0 0 0 3px rgba(245, 210, 103, 0.14);
+}
+
+.login-container .input-group input::placeholder {
+    color: #718198;
+}
+
+.email-signin-btn {
+    border: 1px solid rgba(255, 226, 135, 0.55);
+    background: linear-gradient(135deg, #f5d267, #e8bd42);
+    color: #111b2f;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+.email-signin-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28), 0 0 14px rgba(245, 210, 103, 0.18);
+}
+
+.auth-mode-tab:disabled,
+.email-signin-btn:disabled,
+.auth-link-btn:disabled,
+.google-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+    transform: none;
+}
+
+.reset-password-btn {
+    display: block;
+    margin: 12px auto 0;
+}
+
+.reset-password-btn[hidden] {
+    display: none;
+}
+
+.auth-divider {
+    margin: 22px 0 14px;
+}
+
+.teacher-auth-section {
+    padding: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.teacher-auth-copy {
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.teacher-auth-copy strong {
+    display: block;
+    color: #edf2fa;
+    font-size: 13px;
+}
+
+.teacher-auth-copy span {
+    display: block;
+    margin-top: 3px;
+    color: #94a4bb;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.google-logo {
+    width: 18px;
+    height: 18px;
+    display: block;
+    flex: 0 0 auto;
+}
+
+@media (max-width: 520px) {
+    .login-heading h2 {
+        font-size: 18px;
+    }
+
+    .student-auth-notice {
+        padding: 12px;
+    }
 }
 
 /* ...existing code... */
