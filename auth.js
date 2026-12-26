@@ -752,17 +752,20 @@ class AuthManager {
         if (!headerButton) return;
 
         if (this.isAuthenticated && this.currentUser) {
-            const photoURL = this.currentUser.photoURL || 'favicon.svg';
             const accountName = this.currentUser.displayName || this.currentUser.email || 'Account';
             const isHidden = localStorage.getItem('profileHidden') === 'true';
             
             headerButton.style.display = 'block';
             headerButton.innerHTML = `
                 <div class="profile-container" data-hidden="${isHidden}">
-                    <button class="profile-button" title="${accountName}"
+                    <button class="profile-button" aria-label="Profile"
                         style="opacity: ${isHidden ? '0' : '1'}" 
                         ${isHidden ? 'disabled aria-hidden="true" tabindex="-1"' : 'aria-hidden="false" tabindex="0"'}>
-                        <img src="${photoURL}" alt="Profile">
+                        <svg width="100%" height="100%" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                            <circle cx="24" cy="24" r="23" fill="#24324a" stroke="#90a0b8"/>
+                            <circle cx="24" cy="18" r="6" fill="#f8fafc"/>
+                            <path d="M13 35a11 10 0 0 1 22 0v1H13z" fill="#f8fafc"/>
+                        </svg>
                     </button>
                     <button class="logout-button" ${isHidden ? 'disabled aria-hidden="true" tabindex="-1"' : ''}>
                         Sign Out
@@ -781,11 +784,14 @@ class AuthManager {
             
             // Only add click handler if not hidden
             const profileButton = headerButton.querySelector('.profile-button');
-            if (profileButton && !isHidden) {
-                profileButton.onclick = (e) => {
-                    e.stopPropagation();
-                    this.handleAuthButton();
-                };
+            if (profileButton) {
+                profileButton.title = accountName;
+                if (!isHidden) {
+                    profileButton.onclick = (e) => {
+                        e.stopPropagation();
+                        this.handleAuthButton();
+                    };
+                }
             }
             // The hide-profile-button now only toggles visibility, not sign out
         } else {
