@@ -657,7 +657,7 @@
                             <p>Questions, issues, or feedback? Email <a href="mailto:ShilohSchedule@outlook.com">ShilohSchedule@outlook.com</a></p>
 
                             <div class="contact-info">
-                                <p class="version-info">Version 3.1.1</p>
+                                <p class="version-info">Version 3.1.2</p>
                                 <p class="creator-info">Created by Brady Blackwell</p>
                             </div>
                         </div>
@@ -681,6 +681,17 @@
                         </div>
 
                         <div id="whatsnew-website" class="whatsnew-log" role="tabpanel">
+                            <div class="wn-entry">
+                                <div class="wn-entry-header">
+                                    <span class="wn-version">v3.1.2</span>
+                                    <span class="wn-date">Dec 26, 2026</span>
+                                    <span class="wn-tag">Sign-In Update</span>
+                                </div>
+                                <ul>
+                                    <li>Students can now create an account and sign in with email and a password.</li>
+                                    <li>Teachers and staff can still sign in with Google.</li>
+                                </ul>
+                            </div>
                             <div class="wn-entry">
                                 <div class="wn-entry-header">
                                     <span class="wn-version">v3.1.1</span>
@@ -1635,18 +1646,17 @@
             <div class="update-notice-header">
                 <div class="update-title-icon"><img src="favicon.svg" alt="Shiloh Schedule logo"></div>
                 <div class="update-title-block">
-                    <h2 id="update-notice-title">Middle School Schedules Updated</h2>
-                    <span class="update-version-pill">Site 3.1.1 · Extension 1.1.9</span>
+                    <h2 id="update-notice-title">New: Sign In With Email</h2>
+                    <span class="update-version-pill">Site 3.1.2</span>
                 </div>
             </div>
             <div class="update-notice-body">
-                <p style="margin-top:0">The 6th–7th Grade schedules now use the correct 2026–27 bell times.</p>
+                <p style="margin-top:0">Google sign-in no longer works for student school accounts.</p>
                 <ul>
-                    <li><strong>Regular</strong> schedule</li>
-                    <li><strong>Tuesday Chapel</strong> schedule, including House Meeting</li>
-                    <li><strong>Late Pep Rally</strong> schedule</li>
+                    <li><strong>Students:</strong> Select <strong>Sign In → Create Account</strong>. Use an email you can access and choose a new password for Shiloh Schedule.</li>
+                    <li><strong>Teachers and staff:</strong> You can still select <strong>Continue with Google</strong>.</li>
                 </ul>
-                <p>Release countdowns also now say “Release to 1st Period” or “Release to Chapel.”</p>
+                <p>You can still use the schedule without signing in.</p>
                 <div class="update-notice-actions">
                     <button id="update-notice-ok" class="btn btn-primary">OK</button>
                 </div>
@@ -1665,10 +1675,10 @@
                     window.authManager.toggleProfileVisibility();
                 });
             }
-            // Show redesigned update notice once per user (versioned localStorage key).
+            // Show this release notice once per browser (versioned localStorage key).
             function maybeShowUpdateOverlay() {
                 try {
-                    const key = 'updateNoticeShown_v3_1_1_middle_school';
+                    const key = 'updateNoticeShown_v3_1_2_email_sign_in';
                     const backdrop = document.getElementById('update-notice-backdrop');
                     if (backdrop && !localStorage.getItem(key)) {
                         // reveal and keep visible until OK is clicked
